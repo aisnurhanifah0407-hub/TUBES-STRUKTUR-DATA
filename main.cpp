@@ -54,12 +54,12 @@ int main() {
             tampilAntrian();
         } else if (pilihan == 6) {
             // Layani pelanggan terdepan, hitung total, simpan transaksi
-            string dilayani = layaniAntrian();
+            // Lihat pelanggan terdepan tanpa mengeluarkannya dulu
+            string dilayani = frontAntrian ? frontAntrian->pelanggan : "";
             if (dilayani.empty()) {
                 cout << "Tidak ada pelanggan dalam antrian.\n";
             } else {
                 string item;
-                int total;
                 cout << "Melayani pelanggan: " << dilayani << "\n";
                 cout << "Detail barang dibeli: ";
                 getline(cin, item);
@@ -68,15 +68,21 @@ int main() {
                     int jumlah;
                     cout << "Jumlah: ";
                     cin >> jumlah;
-                    total = b->harga * jumlah;
-                    cout << "Total bayar: Rp" << total << "\n";
+                    if (cin && jumlah > 0) {
+                        int total = b->harga * jumlah;
+                        cout << "Total bayar: Rp" << total << "\n";
+                        pushTransaksi(dilayani, item, total);
+                        layaniAntrian(); // dequeue setelah transaksi berhasil
+                        cout << "Transaksi tersimpan ke Stack.\n";
+                    } else {
+                        cin.clear();
+                        cin.ignore(1000, '\n');
+                        cout << "Jumlah tidak valid, transaksi dibatalkan.\n";
+                    }
                 } else {
-                    cout << "Barang tidak ada di daftar.\n";
-                    cout << "Total bayar: ";
-                    cin >> total;
+                    // Barang tidak ada: tidak dicatat, pelanggan tetap antre
+                    cout << "Barang tidak ditemukan, transaksi dibatalkan.\n";
                 }
-                pushTransaksi(dilayani, item, total);
-                cout << "Transaksi tersimpan ke Stack.\n";
             }
         } else if (pilihan == 7) {
             tampilRiwayat();
