@@ -102,6 +102,11 @@ void undoTransaksi() {
     Transaksi* hapus = topRiwayat;
     cout << "Undo transaksi: " << hapus->pelanggan
          << " (" << hapus->item << ", Rp" << hapus->total << ")\n";
+    // ===== TAMBAHAN BARU: pelanggan kembali ke depan antrian =====
+    frontAntrian = new NodeQueue{hapus->pelanggan, frontAntrian};
+    if (!rearAntrian) rearAntrian = frontAntrian;
+    cout << hapus->pelanggan << " kembali ke depan antrian.\n";
+    // ===== AKHIR TAMBAHAN =====
     topRiwayat = topRiwayat->next;
     delete hapus;
 }
